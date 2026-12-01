@@ -22,19 +22,26 @@ export const STREAM_MAX_SIDE = 960;
 
 const LITE_KEY = "afroviewz-lite";
 
-/** Lite mode runs on the CPU only. It is switched on automatically if a live
- *  session ended in a crash (some phones run out of graphics memory). */
+export function isIOS(): boolean {
+  if (typeof navigator === "undefined") return false;
+  return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+}
+
+/** Lite mode runs on the processor only, with the INT8 model. It is the
+ *  default on iPhone and iPad (Safari's WebGPU crashed a live session there),
+ *  and switches on by itself if a live session ever crashes the page.
+ *  The user can override it either way; the choice is remembered. */
 export function liteMode(): boolean {
   try {
-    return localStorage.getItem(LITE_KEY) === "1";
-  } catch {
-    return false;
-  }
+    const v = localStorage.getItem(LITE_KEY);
+    if (v === "1") return true;
+    if (v === "0") return false;
+  } catch {}
+  return isIOS();
 }
 export function setLiteMode(on: boolean): void {
   try {
-    if (on) localStorage.setItem(LITE_KEY, "1");
-    else localStorage.removeItem(LITE_KEY);
+    localStorage.setItem(LITE_KEY, on ? "1" : "0");
   } catch {}
 }
 

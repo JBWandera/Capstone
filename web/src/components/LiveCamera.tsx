@@ -4,9 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import type { PotholeDetector } from "@/lib/detector";
 import { BAND, STREAM_MAX_SIDE, toSourceScale } from "@/lib/detector";
 import { markLiveRunning } from "@/lib/useDetector";
-import { drawBoxes } from "@/lib/draw";
+import { boxThumb, drawBoxes, snapshot } from "@/lib/draw";
 import { IouTracker } from "@/lib/tracker";
-import { addReport, cropThumb, currentFix, newId, startLocation, stopLocation } from "@/lib/reports";
+import { addReport, currentFix, newId, startLocation, stopLocation } from "@/lib/reports";
 
 export function LiveCamera({
   detector,
@@ -21,6 +21,7 @@ export function LiveCamera({
   const overlay = useRef<HTMLCanvasElement>(null);
   const stream = useRef<MediaStream | null>(null);
   const live = useRef(false);
+  const snap = useRef<HTMLCanvasElement | null>(null);
   const tracker = useRef(new IouTracker(0.2, 3, 6));
   const thr = useRef(threshold);
   thr.current = threshold;
@@ -98,6 +99,8 @@ export function LiveCamera({
         continue;
       }
       const band = dash.current && v.videoWidth > v.videoHeight ? BAND : undefined;
+      snap.current ??= document.createElement("canvas");
+      const sf = snapshot(v, snap.current);
       let d;
       try {
         d = await detector.detect(v, thr.current, band, STREAM_MAX_SIDE);
@@ -127,7 +130,7 @@ export function LiveCamera({
               ...fix,
               score: t.bestScore,
               source: "live",
-              thumb: cropThumb(v, t.box),
+              thumb: boxThumb(snap.current!, sf, t.box),
             });
           }
         }

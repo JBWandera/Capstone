@@ -3,8 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import type { PotholeDetector } from "@/lib/detector";
 import { BAND, STREAM_MAX_SIDE, toSourceScale } from "@/lib/detector";
-import { drawBoxes } from "@/lib/draw";
+import { boxThumb, drawBoxes, snapshot } from "@/lib/draw";
 import { IouTracker } from "@/lib/tracker";
+import { loadSamples } from "@/lib/samples";
 
 type Hit = { id: number; t: number; score: number; thumb: string };
 
@@ -21,6 +22,7 @@ export function DetectVideo({
   const overlay = useRef<HTMLCanvasElement>(null);
   const tracker = useRef(new IouTracker());
   const running = useRef(false);
+  const snap = useRef<HTMLCanvasElement | null>(null);
   const thr = useRef(threshold);
   thr.current = threshold;
   const dash = useRef(dashcam);
@@ -30,14 +32,31 @@ export function DetectVideo({
   const [fps, setFps] = useState(0);
   const [hits, setHits] = useState<Hit[]>([]);
 
-  useEffect(() => () => void (url && URL.revokeObjectURL(url)), [url]);
+  useEffect(() => () => void (url?.startsWith("blob:") && URL.revokeObjectURL(url)), [url]);
 
-  function onFile(f: File | undefined) {
-    if (!f) return;
+  const [credit, setCredit] = useState<string | null>(null);
+  const [rate, setRate] = useState(1);
+
+  function reset() {
+    setRate(1);
     tracker.current.reset();
     setCount(0);
     setHits([]);
+  }
+
+  function onFile(f: File | undefined) {
+    if (!f) return;
+    reset();
+    setCredit(null);
     setUrl(URL.createObjectURL(f));
+  }
+
+  async function playSample() {
+    const s = await loadSamples();
+    reset();
+    setCredit(`${s.video.place}. ${s.video.credit}`);
+    setUrl(s.video.file);
+    setTimeout(() => video.current?.play().catch(() => {}), 300);
   }
 
   // Process the frame that is on screen, as fast as the device allows.
@@ -54,6 +73,9 @@ export function DetectVideo({
         continue;
       }
       const band = dash.current && v.videoWidth > v.videoHeight ? BAND : undefined;
+      snap.current ??= document.createElement("canvas");
+      const sf = snapshot(v, snap.current);
+      const at = v.currentTime;
       const d = await detector.detect(v, thr.current, band, STREAM_MAX_SIDE);
       const boxes = toSourceScale(d, v);
       const { active, fresh } = tracker.current.update(boxes, v.currentTime * 1000);
@@ -66,23 +88,21 @@ export function DetectVideo({
       );
       if (fresh.length) {
         setCount(tracker.current.confirmedCount);
-        const cv = document.createElement("canvas");
-        cv.width = 160;
-        cv.height = 90;
-        const thumbs = fresh.map((t) => {
-          const b = t.box;
-          const w = b.x2 - b.x1;
-          const h = b.y2 - b.y1;
-          const ctx = cv.getContext("2d")!;
-          ctx.drawImage(v, b.x1 - w * 0.6, b.y1 - h * 0.6, w * 2.2, h * 2.2, 0, 0, 160, 90);
-          return { id: t.id, t: v.currentTime, score: t.bestScore, thumb: cv.toDataURL("image/jpeg", 0.7) };
-        });
+        const thumbs = fresh.map((t) => ({ id: t.id, t: at, score: t.bestScore, thumb: boxThumb(snap.current!, sf, t.box) }));
         setHits((h) => [...thumbs, ...h].slice(0, 60));
       }
       frames++;
       const now = performance.now();
       if (now - t0 > 1000) {
-        setFps((frames * 1000) / (now - t0));
+        const f = (frames * 1000) / (now - t0);
+        setFps(f);
+        // Slow devices check only a few frames a second. Slow the video down so
+        // the model still sees about 4 frames per second of road.
+        const target = Math.max(0.25, Math.min(1, Math.floor((f / 4) * 4) / 4));
+        if (Math.abs(v.playbackRate - target) > 0.01) {
+          v.playbackRate = target;
+          setRate(target);
+        }
         frames = 0;
         t0 = now;
       }
@@ -101,6 +121,13 @@ export function DetectVideo({
         </div>
       </label>
 
+      <div className="flex items-center gap-3 text-sm">
+        <button onClick={playSample} className="px-3 py-1.5 rounded-md border border-line hover:border-amber">
+          Play the sample drive
+        </button>
+        {credit && <span className="text-muted text-xs">{credit}</span>}
+      </div>
+
       {url && (
         <div className="relative bg-black rounded-xl overflow-hidden">
           <video
@@ -111,7 +138,7 @@ export function DetectVideo({
             muted
             className="w-full max-h-[70vh] object-contain"
             onPlay={loop}
-            onSeeked={() => tracker.current.reset()}
+            onSeeked={() => tracker.current.clearTracks()}
           />
           <canvas ref={overlay} className="absolute inset-0 w-full h-full pointer-events-none" />
         </div>
@@ -123,6 +150,9 @@ export function DetectVideo({
             <b className="text-amber text-lg">{count}</b> unique pothole{count === 1 ? "" : "s"}
           </span>
           <span className="text-muted">{fps ? `${fps.toFixed(1)} frames per second` : "Press play"}</span>
+          {rate < 1 && (
+            <span className="text-muted">Playing at {rate}x so the model checks every stretch of road</span>
+          )}
         </div>
       )}
 

@@ -5,6 +5,7 @@ import type { Box, PotholeDetector } from "@/lib/detector";
 import { toSourceScale } from "@/lib/detector";
 import { drawBoxes, renderAnnotated } from "@/lib/draw";
 import { addReport, cropThumb, newId } from "@/lib/reports";
+import { loadSamples, sampleFile, type SamplePhoto } from "@/lib/samples";
 
 type Result = { boxes: Box[]; ms: number; w: number; h: number };
 
@@ -64,6 +65,15 @@ export function DetectPhoto({ detector, threshold }: { detector: PotholeDetector
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState<string | null>(null);
   const [needsLocation, setNeedsLocation] = useState(false);
+  const [sample, setSample] = useState<SamplePhoto | null>(null);
+  const sampleIdx = useRef(0);
+
+  async function nextSample() {
+    const s = await loadSamples();
+    const pick = s.photos[sampleIdx.current % s.photos.length];
+    sampleIdx.current += 1;
+    onFile(await sampleFile(pick.file, pick.file.split("/").pop()!, "image/jpeg"), pick);
+  }
 
   async function run() {
     const img = imgRef.current;
@@ -86,8 +96,9 @@ export function DetectPhoto({ detector, threshold }: { detector: PotholeDetector
 
   useEffect(() => () => void (url && URL.revokeObjectURL(url)), [url]);
 
-  function onFile(f: File | undefined) {
+  function onFile(f: File | undefined, fromSample: SamplePhoto | null = null) {
     if (!f) return;
+    setSample(fromSample);
     setFile(f);
     setRes(null);
     setAll([]);
@@ -181,6 +192,16 @@ export function DetectPhoto({ detector, threshold }: { detector: PotholeDetector
         <div className="font-medium">Choose or drop a road photo</div>
         <div className="text-sm text-muted mt-1">JPEG or PNG. Phone photos with location are placed on the map.</div>
       </label>
+      <div className="flex items-center gap-3 text-sm">
+        <button onClick={nextSample} className="px-3 py-1.5 rounded-md border border-line hover:border-amber">
+          Try a sample photo
+        </button>
+        {sample && (
+          <span className="text-muted text-xs">
+            {sample.place}. {sample.url ? <a href={sample.url} target="_blank" rel="noreferrer" className="underline">{sample.credit}</a> : sample.credit}
+          </span>
+        )}
+      </div>
 
       {url && (
         <div className="relative bg-black rounded-xl overflow-hidden">

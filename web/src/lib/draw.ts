@@ -80,3 +80,38 @@ export function renderAnnotated(src: CanvasImageSource, w: number, h: number, bo
   }
   return c;
 }
+
+/** Copy the current frame into `canvas` (longest side at most maxSide) before
+ *  it is analysed, so thumbnails show the frame the model actually saw.
+ *  Returns the scale from source pixels to the snapshot. */
+export function snapshot(src: HTMLVideoElement, canvas: HTMLCanvasElement, maxSide = 960): number {
+  const f = Math.min(1, maxSide / Math.max(src.videoWidth, src.videoHeight));
+  const w = Math.round(src.videoWidth * f);
+  const h = Math.round(src.videoHeight * f);
+  if (canvas.width !== w || canvas.height !== h) {
+    canvas.width = w;
+    canvas.height = h;
+  }
+  canvas.getContext("2d")!.drawImage(src, 0, 0, w, h);
+  return f;
+}
+
+/** A 16:9 thumbnail around a box, with the box drawn on. Box in source
+ *  pixels; `f` is the snapshot's scale. */
+export function boxThumb(snap: HTMLCanvasElement, f: number, b: { x1: number; y1: number; x2: number; y2: number }): string {
+  const x1 = b.x1 * f, y1 = b.y1 * f, x2 = b.x2 * f, y2 = b.y2 * f;
+  const cw = Math.min(snap.width, Math.max((x2 - x1) * 4, 200));
+  const ch = Math.min(snap.height, (cw * 9) / 16);
+  const cx = Math.min(Math.max((x1 + x2) / 2 - cw / 2, 0), snap.width - cw);
+  const cy = Math.min(Math.max((y1 + y2) / 2 - ch / 2, 0), snap.height - ch);
+  const out = document.createElement("canvas");
+  out.width = 320;
+  out.height = 180;
+  const ctx = out.getContext("2d")!;
+  ctx.drawImage(snap, cx, cy, cw, ch, 0, 0, 320, 180);
+  const k = 320 / cw;
+  ctx.strokeStyle = "#f5a524";
+  ctx.lineWidth = 3;
+  ctx.strokeRect((x1 - cx) * k, (y1 - cy) * k, (x2 - x1) * k, (y2 - y1) * k);
+  return out.toDataURL("image/jpeg", 0.75);
+}

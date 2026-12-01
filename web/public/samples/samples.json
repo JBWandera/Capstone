@@ -1,0 +1,8 @@
+{
+  "photos": [
+    { "file": "/samples/street.jpg", "place": "City street, three potholes", "credit": "potholes-detection dataset, Roboflow Universe, CC BY 4.0", "url": "https://universe.roboflow.com/muhammadmoin-arxtl/potholes-detection-jbnou" },
+    { "file": "/samples/dashcam.jpg", "place": "Dashcam frame, South Africa", "credit": "Road Pothole Images, Stellenbosch University, CC0", "url": "https://scholar.sun.ac.za/handle/10019.1/97191" },
+    { "file": "/samples/worn-road.jpg", "place": "Worn road surface", "credit": "potholes-detection dataset, Roboflow Universe, CC BY 4.0", "url": "https://universe.roboflow.com/muhammadmoin-arxtl/potholes-detection-jbnou" }
+  ],
+  "video": { "file": "/samples/drive.mp4", "place": "12 second dashcam drive, South Africa, not used in training", "credit": "Road Pothole Images, Stellenbosch University, CC0" }
+}

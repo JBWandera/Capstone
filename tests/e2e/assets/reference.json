@@ -1,0 +1,77 @@
+{
+ "photo1.jpg": {
+  "fp16": [
+   0.771,
+   0.537,
+   0.426
+  ],
+  "int8": [
+   0.76,
+   0.522,
+   0.319
+  ],
+  "source": "stellenbosch__ds1_simplex-test__img__G0064511.jpg"
+ },
+ "photo2.jpg": {
+  "fp16": [
+   0.478,
+   0.272,
+   0.251
+  ],
+  "int8": [
+   0.362,
+   0.237
+  ],
+  "source": "stellenbosch__ds1_simplex-test__img__G0064590.jpg"
+ },
+ "photo3.jpg": {
+  "fp16": [
+   0.467,
+   0.323,
+   0.266,
+   0.22
+  ],
+  "int8": [
+   0.423,
+   0.267,
+   0.209
+  ],
+  "source": "stellenbosch__ds1_simplex-train__img__positive_G0064515.jpg"
+ },
+ "photo4.jpg": {
+  "fp16": [
+   0.594
+  ],
+  "int8": [
+   0.524
+  ],
+  "source": "stellenbosch__ds2_complex-test__img__G0010126.jpg"
+ },
+ "photo5.jpg": {
+  "fp16": [
+   0.251
+  ],
+  "int8": [],
+  "source": "stellenbosch__ds2_complex-train__img__positive_G0028412.jpg"
+ },
+ "photo6.jpg": {
+  "fp16": [
+   0.758,
+   0.67,
+   0.582,
+   0.508,
+   0.485,
+   0.221
+  ],
+  "int8": [
+   0.741,
+   0.732,
+   0.55,
+   0.543,
+   0.461,
+   0.225,
+   0.209
+  ],
+  "source": "stellenbosch__ds2_complex-train__img__positive_G0088617.jpg"
+ }
+}

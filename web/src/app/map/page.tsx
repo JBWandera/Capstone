@@ -6,13 +6,28 @@ import type { GeoJSONSource, Map as MlMap } from "maplibre-gl";
 import { Report, clearReports, deleteReport, download, listReports, toCSV, toGeoJSON } from "@/lib/reports";
 
 const STYLE = "https://tiles.openfreemap.org/styles/dark";
-const KAMPALA: [number, number] = [32.5825, 0.3476];
+const KAMPALA: [number, number] = [32.5825, 0.3276];
+
+type ScanProps = {
+  id: string;
+  area: string;
+  detections: number;
+  best_score: number;
+  thumb: string;
+  url: string;
+  creator: string;
+  license: string;
+};
+type ScanSummary = { photos: number; photos_with_detections: number; threshold: number };
 
 export default function MapPage() {
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<MlMap | null>(null);
   const [reports, setReports] = useState<Report[]>([]);
   const [selected, setSelected] = useState<Report | null>(null);
+  const [scanPick, setScanPick] = useState<ScanProps | null>(null);
+  const [scan, setScan] = useState<ScanSummary | null>(null);
+  const [showScan, setShowScan] = useState(true);
   const [loaded, setLoaded] = useState(false);
   const reportsRef = useRef<Report[]>([]);
   reportsRef.current = reports;
@@ -31,10 +46,45 @@ export default function MapPage() {
       const ml = await import("maplibre-gl");
       ml.setWorkerUrl(new URL("/maplibre/maplibre-gl-worker.mjs", location.href).href);
       if (cancelled || !el.current || map.current) return;
-      const m = new ml.Map({ container: el.current, style: STYLE, center: KAMPALA, zoom: 11.5, attributionControl: { compact: true } });
+      const m = new ml.Map({
+        container: el.current,
+        style: STYLE,
+        center: KAMPALA,
+        zoom: 11.3,
+        attributionControl: { compact: true },
+      });
       m.addControl(new ml.NavigationControl({ showCompass: false }), "top-right");
       m.addControl(new ml.GeolocateControl({ positionOptions: { enableHighAccuracy: true } }), "top-right");
-      m.on("load", () => {
+      m.on("load", async () => {
+        // Uganda street scan: model detections on Mapillary photos (not hand checked)
+        try {
+          const gj = await (await fetch("/data/uganda-scan.geojson")).json();
+          setScan(gj.summary);
+          m.addSource("scan", { type: "geojson", data: gj });
+          m.addLayer({
+            id: "scan",
+            type: "circle",
+            source: "scan",
+            paint: {
+              "circle-radius": ["interpolate", ["linear"], ["zoom"], 9, 2.5, 14, 6],
+              "circle-color": "#5fb8ff",
+              "circle-opacity": 0.75,
+              "circle-stroke-color": "#0b2233",
+              "circle-stroke-width": 1,
+            },
+          });
+          m.on("click", "scan", (e) => {
+            const p = e.features?.[0]?.properties as ScanProps | undefined;
+            if (p) {
+              setSelected(null);
+              setScanPick(p);
+            }
+          });
+          m.on("mouseenter", "scan", () => (m.getCanvas().style.cursor = "pointer"));
+          m.on("mouseleave", "scan", () => (m.getCanvas().style.cursor = ""));
+        } catch {
+          // the scan layer is optional
+        }
         m.addSource("potholes", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
         m.addLayer({
           id: "potholes-halo",
@@ -55,7 +105,10 @@ export default function MapPage() {
         });
         m.on("click", "potholes", (e) => {
           const id = e.features?.[0]?.properties?.id as string | undefined;
-          if (id) setSelected((prev) => reportsRef.current.find((r) => r.id === id) ?? prev);
+          if (id) {
+            setScanPick(null);
+            setSelected((prev) => reportsRef.current.find((r) => r.id === id) ?? prev);
+          }
         });
         m.on("mouseenter", "potholes", () => (m.getCanvas().style.cursor = "pointer"));
         m.on("mouseleave", "potholes", () => (m.getCanvas().style.cursor = ""));
@@ -88,6 +141,13 @@ export default function MapPage() {
       );
     }
   }, [reports, loaded]);
+
+  useEffect(() => {
+    const m = map.current;
+    if (!m || !loaded || !m.getLayer("scan")) return;
+    m.setLayoutProperty("scan", "visibility", showScan ? "visible" : "none");
+    if (!showScan) setScanPick(null);
+  }, [showScan, loaded]);
 
   const located = reports.filter((r) => r.lat !== null).length;
   const stamp = new Date().toISOString().slice(0, 10);
@@ -132,12 +192,28 @@ export default function MapPage() {
         </div>
       </div>
 
+      <div className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted">
+        <span className="flex items-center gap-1.5">
+          <span className="inline-block w-2.5 h-2.5 rounded-full bg-amber" /> Your reports (this device)
+        </span>
+        {scan && (
+          <label className="flex items-center gap-1.5 cursor-pointer">
+            <input type="checkbox" checked={showScan} onChange={(e) => setShowScan(e.target.checked)} className="accent-amber" />
+            <span className="inline-block w-2.5 h-2.5 rounded-full" style={{ background: "#5fb8ff" }} /> Uganda street scan:
+            the model flagged {scan.photos_with_detections.toLocaleString()} of {scan.photos.toLocaleString()} Mapillary
+            photos (not checked by hand)
+          </label>
+        )}
+      </div>
+
       <div className="relative">
         <div ref={el} className="h-[65vh] rounded-xl overflow-hidden border border-line" />
         {selected && (
           <div className="absolute left-3 bottom-3 w-64 bg-panel border border-line rounded-xl overflow-hidden shadow-xl">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={selected.thumb} alt="Detected pothole" className="w-full aspect-video object-cover" />
+            {selected.thumb && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={selected.thumb} alt="Detected pothole" className="w-full aspect-video object-cover" />
+            )}
             <div className="p-3 text-xs space-y-1 tabular">
               <div>
                 <b className="text-amber">{Math.round(selected.score * 100)}%</b> confidence, from {selected.source}
@@ -162,11 +238,34 @@ export default function MapPage() {
             </div>
           </div>
         )}
+        {scanPick && (
+          <div className="absolute left-3 bottom-3 w-64 bg-panel border border-line rounded-xl overflow-hidden shadow-xl">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={scanPick.thumb} alt="Model detection on a Mapillary street photo" className="w-full aspect-[4/3] object-cover" />
+            <div className="p-3 text-xs space-y-1 tabular">
+              <div>
+                <b style={{ color: "#5fb8ff" }}>{Math.round(scanPick.best_score * 100)}%</b> model confidence,{" "}
+                {scanPick.detections} detection{scanPick.detections === 1 ? "" : "s"}
+              </div>
+              <div className="text-muted capitalize">{scanPick.area}, not checked by hand</div>
+              <div className="text-muted">
+                Photo by {scanPick.creator || "a Mapillary contributor"},{" "}
+                <a href={scanPick.url} target="_blank" rel="noreferrer" className="underline">
+                  Mapillary
+                </a>
+                , {scanPick.license}
+              </div>
+              <button onClick={() => setScanPick(null)} className="text-muted hover:text-ink pt-1">
+                Close
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       {reports.length === 0 && (
         <p className="text-sm text-muted">
-          No reports yet. Use the live camera with location on, or save detections from a phone photo that has GPS.
+          No reports of your own yet. Use the live camera with location on, or save detections from a photo.
         </p>
       )}
     </div>

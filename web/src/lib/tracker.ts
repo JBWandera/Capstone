@@ -42,6 +42,11 @@ export class IouTracker {
     this.confirmedCount = 0;
   }
 
+  /** Forget where potholes are on screen (after a seek) but keep the count. */
+  clearTracks() {
+    this.tracks = [];
+  }
+
   /** Returns tracks that are newly confirmed in this frame. */
   update(boxes: Box[], tMs: number): { active: Track[]; fresh: Track[] } {
     const fresh: Track[] = [];
