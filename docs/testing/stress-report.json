@@ -1,6 +1,6 @@
 {
- "run": "2026-12-01 11:59 UTC",
- "url": "http://localhost:4173",
+ "run": "2026-12-01 13:47 UTC",
+ "url": "https://afroviewz.vercel.app",
  "soak_s": 180,
  "profiles": [
   {
@@ -9,42 +9,37 @@
     {
      "check": "detector loads",
      "ok": true,
-     "detail": "11.9 s, Running on the processor (WebAssembly), lite mode"
+     "detail": "14.2 s, Running on the processor (WebAssembly), lite mode"
     },
     {
      "check": "photo photo1.jpg",
      "ok": true,
-     "detail": "2 found, reference 2 (borderline score present), 989 ms"
+     "detail": "2 found, reference 2 (borderline score present), 1114 ms"
     },
     {
      "check": "photo photo2.jpg",
      "ok": true,
-     "detail": "1 found, reference 1 (borderline score present), 911 ms"
+     "detail": "1 found, reference 1 (borderline score present), 1049 ms"
     },
     {
      "check": "photo photo3.jpg",
      "ok": true,
-     "detail": "1 found, reference 1, 928 ms"
+     "detail": "1 found, reference 1, 1014 ms"
     },
     {
      "check": "photo photo4.jpg",
      "ok": true,
-     "detail": "1 found, reference 1, 1094 ms"
+     "detail": "1 found, reference 1, 867 ms"
     },
     {
      "check": "photo photo5.jpg",
      "ok": true,
-     "detail": "0 found, reference 0, 1031 ms"
+     "detail": "0 found, reference 0, 1006 ms"
     },
     {
      "check": "photo photo6.jpg",
      "ok": true,
-     "detail": "5 found, reference 5, 892 ms"
-    },
-    {
-     "check": "video scenario",
-     "ok": false,
-     "detail": "error: Page.evaluate: NotSupportedError: The operation is not supported."
+     "detail": "5 found, reference 5, 911 ms"
     },
     {
      "check": "live soak no crash",
@@ -53,23 +48,23 @@
     },
     {
      "check": "live counts potholes",
-     "ok": false,
-     "detail": "0 potholes counted, about 0.9 detections a second"
+     "ok": true,
+     "detail": "110 potholes counted, about 1.0 detections a second"
     },
     {
      "check": "live saves reports with GPS",
-     "ok": false,
-     "detail": "0 saved, 0 with location"
+     "ok": true,
+     "detail": "110 saved, 110 with location"
     },
     {
-     "check": "restart scenario",
-     "ok": false,
-     "detail": "error: Page.wait_for_selector: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"button:has-text('Stop')\") to be visible\n"
+     "check": "start, stop and switch modes",
+     "ok": true,
+     "detail": "5 live start and stop cycles, 12 quick mode switches, live still works"
     },
     {
      "check": "map lists saved potholes",
-     "ok": false,
-     "detail": "0 reports on this device, 0 with location"
+     "ok": true,
+     "detail": "119 reports on this device, 119 with location"
     },
     {
      "check": "map draws",
@@ -77,9 +72,14 @@
      "detail": "map canvas rendered"
     },
     {
-     "check": "map scenario",
-     "ok": false,
-     "detail": "error: Page.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"button:has-text('GeoJSON')\")\n    - locator resolved to <button disabled class=\"px-3 py-1.5 rounded-md border border-line hover:"
+     "check": "GeoJSON export",
+     "ok": true,
+     "detail": "119 features"
+    },
+    {
+     "check": "CSV export",
+     "ok": true,
+     "detail": "119 rows"
     },
     {
      "check": "no page errors",
@@ -88,13 +88,13 @@
     }
    ],
    "metrics": {
-    "load_s": 11.9,
-    "photo_ms_median": 989,
-    "live_fps_median": 0.9,
-    "live_potholes_counted": 0,
+    "load_s": 14.2,
+    "photo_ms_median": 1014,
+    "live_fps_median": 1.0,
+    "live_potholes_counted": 110,
     "reports_saved": {
-     "n": 0,
-     "located": 0
+     "n": 110,
+     "located": 110
     }
    },
    "errors": []
@@ -105,47 +105,47 @@
     {
      "check": "detector loads",
      "ok": true,
-     "detail": "8.0 s, Running on the processor (WebAssembly)"
+     "detail": "10.6 s, Running on the processor (WebAssembly)"
     },
     {
      "check": "photo photo1.jpg",
      "ok": true,
-     "detail": "2 found, reference 2 (borderline score present), 1713 ms"
+     "detail": "2 found, reference 2 (borderline score present), 1451 ms"
     },
     {
      "check": "photo photo2.jpg",
      "ok": true,
-     "detail": "1 found, reference 1 (borderline score present), 1203 ms"
+     "detail": "1 found, reference 1 (borderline score present), 1069 ms"
     },
     {
      "check": "photo photo3.jpg",
      "ok": true,
-     "detail": "1 found, reference 1, 1327 ms"
+     "detail": "1 found, reference 1, 1315 ms"
     },
     {
      "check": "photo photo4.jpg",
      "ok": true,
-     "detail": "1 found, reference 1, 1261 ms"
+     "detail": "1 found, reference 1, 1062 ms"
     },
     {
      "check": "photo photo5.jpg",
      "ok": true,
-     "detail": "0 found, reference 0, 1230 ms"
+     "detail": "0 found, reference 0, 1025 ms"
     },
     {
      "check": "photo photo6.jpg",
      "ok": true,
-     "detail": "5 found, reference 5, 1122 ms"
+     "detail": "5 found, reference 5, 1216 ms"
     },
     {
      "check": "video scanned",
      "ok": true,
-     "detail": "1 unique potholes counted over the 12 s drive"
+     "detail": "22 unique potholes counted over the 12 s drive"
     },
     {
      "check": "video stays smooth",
      "ok": true,
-     "detail": "7 main thread tasks over 50 ms, longest 109 ms"
+     "detail": "34 main thread tasks over 50 ms, longest 162 ms"
     },
     {
      "check": "live soak no crash",
@@ -155,17 +155,17 @@
     {
      "check": "live counts potholes",
      "ok": true,
-     "detail": "78 potholes counted, about 0.8 detections a second"
+     "detail": "93 potholes counted, about 0.8 detections a second"
     },
     {
      "check": "live memory stable",
      "ok": true,
-     "detail": "JS heap 16 MB early, 13 MB at the end"
+     "detail": "JS heap 15 MB early, 8 MB at the end"
     },
     {
      "check": "live saves reports with GPS",
      "ok": true,
-     "detail": "78 saved, 78 with location"
+     "detail": "93 saved, 93 with location"
     },
     {
      "check": "start, stop and switch modes",
@@ -175,7 +175,7 @@
     {
      "check": "map lists saved potholes",
      "ok": true,
-     "detail": "101 reports on this device, 101 with location"
+     "detail": "120 reports on this device, 120 with location"
     },
     {
      "check": "map draws",
@@ -185,12 +185,12 @@
     {
      "check": "GeoJSON export",
      "ok": true,
-     "detail": "101 features"
+     "detail": "120 features"
     },
     {
      "check": "CSV export",
      "ok": true,
-     "detail": "101 rows"
+     "detail": "120 rows"
     },
     {
      "check": "no page errors",
@@ -199,19 +199,19 @@
     }
    ],
    "metrics": {
-    "load_s": 8.0,
-    "photo_ms_median": 1261,
-    "video_unique_potholes": 1,
+    "load_s": 10.6,
+    "photo_ms_median": 1216,
+    "video_unique_potholes": 22,
     "video_longtasks_over_200ms": 0,
     "live_fps_median": 0.8,
-    "live_potholes_counted": 78,
+    "live_potholes_counted": 93,
     "live_heap_mb_start_end": [
-     16.1,
-     13.4
+     15.1,
+     8.2
     ],
     "reports_saved": {
-     "n": 78,
-     "located": 78
+     "n": 93,
+     "located": 93
     }
    },
    "errors": []
@@ -222,42 +222,42 @@
     {
      "check": "detector loads",
      "ok": true,
-     "detail": "6.2 s, Running on the processor (WebAssembly)"
+     "detail": "7.1 s, Running on the processor (WebAssembly)"
     },
     {
      "check": "photo photo1.jpg",
      "ok": true,
-     "detail": "2 found, reference 2 (borderline score present), 1351 ms"
+     "detail": "2 found, reference 2 (borderline score present), 1241 ms"
     },
     {
      "check": "photo photo2.jpg",
      "ok": true,
-     "detail": "1 found, reference 1 (borderline score present), 541 ms"
+     "detail": "1 found, reference 1 (borderline score present), 673 ms"
     },
     {
      "check": "photo photo3.jpg",
      "ok": true,
-     "detail": "1 found, reference 1, 620 ms"
+     "detail": "1 found, reference 1, 593 ms"
     },
     {
      "check": "photo photo4.jpg",
      "ok": true,
-     "detail": "1 found, reference 1, 540 ms"
+     "detail": "1 found, reference 1, 665 ms"
     },
     {
      "check": "photo photo5.jpg",
      "ok": true,
-     "detail": "0 found, reference 0, 568 ms"
+     "detail": "0 found, reference 0, 682 ms"
     },
     {
      "check": "photo photo6.jpg",
      "ok": true,
-     "detail": "5 found, reference 5, 562 ms"
+     "detail": "5 found, reference 5, 591 ms"
     },
     {
      "check": "video scanned",
      "ok": true,
-     "detail": "7 unique potholes counted over the 12 s drive"
+     "detail": "31 unique potholes counted over the 12 s drive"
     },
     {
      "check": "video stays smooth",
@@ -272,17 +272,17 @@
     {
      "check": "live counts potholes",
      "ok": true,
-     "detail": "129 potholes counted, about 1.2 detections a second"
+     "detail": "130 potholes counted, about 1.1 detections a second"
     },
     {
      "check": "live memory stable",
      "ok": true,
-     "detail": "JS heap 17 MB early, 12 MB at the end"
+     "detail": "JS heap 13 MB early, 11 MB at the end"
     },
     {
      "check": "live saves reports with GPS",
      "ok": true,
-     "detail": "129 saved, 129 with location"
+     "detail": "130 saved, 130 with location"
     },
     {
      "check": "start, stop and switch modes",
@@ -292,7 +292,7 @@
     {
      "check": "map lists saved potholes",
      "ok": true,
-     "detail": "140 reports on this device, 140 with location"
+     "detail": "141 reports on this device, 141 with location"
     },
     {
      "check": "map draws",
@@ -302,12 +302,12 @@
     {
      "check": "GeoJSON export",
      "ok": true,
-     "detail": "140 features"
+     "detail": "141 features"
     },
     {
      "check": "CSV export",
      "ok": true,
-     "detail": "140 rows"
+     "detail": "141 rows"
     },
     {
      "check": "no page errors",
@@ -316,19 +316,19 @@
     }
    ],
    "metrics": {
-    "load_s": 6.2,
-    "photo_ms_median": 568,
-    "video_unique_potholes": 7,
+    "load_s": 7.1,
+    "photo_ms_median": 673,
+    "video_unique_potholes": 31,
     "video_longtasks_over_200ms": 0,
-    "live_fps_median": 1.2,
-    "live_potholes_counted": 129,
+    "live_fps_median": 1.1,
+    "live_potholes_counted": 130,
     "live_heap_mb_start_end": [
-     16.8,
-     11.8
+     12.9,
+     10.9
     ],
     "reports_saved": {
-     "n": 129,
-     "located": 129
+     "n": 130,
+     "located": 130
     }
    },
    "errors": []

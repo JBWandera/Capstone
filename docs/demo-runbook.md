@@ -9,7 +9,7 @@ How to run the AfroViewz live demo during the presentation, and what to do if so
 3. Open the map page once, so the map style and the Uganda scan layer are cached too.
 4. Check the laptop camera works in the browser (Live camera, Start camera, allow access). Keep a printed pothole photo, or the sample photo open on your phone, to point the camera at.
 5. Charge the laptop and the iPhone. Have a phone hotspot ready as a second network.
-6. Keep the backup recording (`docs/demo/afroviewz-demo.webm`) on the laptop desktop, downloaded, not streamed.
+6. Download the backup recording ([`docs/demo/afroviewz-demo.mp4`](demo/afroviewz-demo.mp4), about a minute of photo, dashcam video and map) to the laptop desktop, so it plays without the internet.
 
 ## The script
 

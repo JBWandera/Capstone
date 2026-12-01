@@ -51,7 +51,7 @@ FAKE_CAMERA = """
       // WebKit: cycle JPEG frames of the same drive, so the test does not depend on
       // the Linux media decoder (real iPhones decode video natively).
       const imgs = await Promise.all(Array.from({length: window.__e2eFrames}, (_, i) => new Promise(res => {
-        const im = new Image(); im.onload = () => res(im); im.src = '/__e2e/frames/' + String(i + 1).padStart(3, '0') + '.jpg'; })));
+        const im = new Image(); im.onload = () => res(im); im.onerror = () => res(im); im.src = '/__e2e/frames/' + String(i + 1).padStart(3, '0') + '.jpg'; })));
       const c = document.createElement('canvas'); c.width = 1280; c.height = 960;
       const ctx = c.getContext('2d'); let k = 0;
       setInterval(() => { ctx.drawImage(imgs[k], 0, 0, c.width, c.height); k = (k + 1) % imgs.length; }, 200);
@@ -253,7 +253,7 @@ async def scenario_map(page: Page, run: Run, base: str) -> None:
 async def run_profile(p, profile: str, base: str, soak: int, skip: set[str] = frozenset()) -> Run:
     run = Run(profile)
     proxy = {"server": os.environ["HTTPS_PROXY"], "bypass": "localhost"} if os.environ.get("HTTPS_PROXY") else None
-    common = dict(ignore_https_errors=True, permissions=["geolocation"], geolocation=KAMPALA, accept_downloads=True)
+    common = dict(service_workers="block", ignore_https_errors=True, permissions=["geolocation"], geolocation=KAMPALA, accept_downloads=True)
     if profile == "iphone":
         browser = await p.webkit.launch(proxy=proxy)
         ctx = await browser.new_context(**p.devices["iPhone 15 Plus"], **common)
@@ -319,13 +319,13 @@ def write_report(runs: list[Run], base: str, soak: int) -> Path:
     total = sum(len(r.checks) for r in runs)
     passed = sum(c["ok"] for r in runs for c in r.checks)
     lines = [f"# AfroViewz stress test report", "", f"Run {stamp} against {base}, live soak {soak} s per profile.", "",
-             f"**{passed} of {total} checks passed.**", ""]
+             f"**{passed} of {total} checks passed.**" + (f" Not run: {', '.join(f'{r.profile} {n}' for r in runs for n in r.skipped)} (see docs/08-testing.md)." if any(r.skipped for r in runs) else ""), ""]
     lines += ["| Profile | Detector load | Photo (median) | Video potholes | Live detections per s | Live potholes | JS heap early, end |",
               "|---|---|---|---|---|---|---|"]
     for r in runs:
         m = r.metrics
         heap = m.get("live_heap_mb_start_end")
-        lines.append(f"| {r.profile} | {m.get('load_s')} s | {m.get('photo_ms_median')} ms | {m.get('video_unique_potholes')} | "
+        lines.append(f"| {r.profile} | {m.get('load_s')} s | {m.get('photo_ms_median')} ms | {m.get('video_unique_potholes', 'not run')} | "
                      f"{m.get('live_fps_median')} | {m.get('live_potholes_counted')} | {f'{heap[0]} MB, {heap[1]} MB' if heap else 'n/a (WebKit does not report it)'} |")
     lines += ["", "Times come from the test machine (2 processor cores, no graphics chip), so they are slower than a phone with WebGPU.", ""]
     for r in runs:
