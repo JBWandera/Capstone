@@ -46,7 +46,14 @@ export function LiveCamera({
       stream.current = s;
       const v = video.current!;
       v.srcObject = s;
-      await v.play();
+      v.muted = true;
+      try {
+        await v.play();
+      } catch {
+        // Some browsers refuse play() once the permission prompt has used up the tap.
+        // A muted camera preview may still autoplay, and the frame loop waits for frames.
+        v.autoplay = true;
+      }
       startLocation((p) => setGps(`±${Math.round(p.coords.accuracy)} m`));
       tracker.current.reset();
       setCount(0);
@@ -55,6 +62,7 @@ export function LiveCamera({
       markLiveRunning(true);
       loop();
     } catch (e) {
+      console.error("AfroViewz live start failed", e, (e as Error)?.stack);
       setErr(
         e instanceof DOMException && e.name === "NotAllowedError"
           ? "Camera permission was refused. Allow it in the browser settings and try again."
