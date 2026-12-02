@@ -14,6 +14,7 @@ AfroViewz finds potholes in road photos, dashcam video and a live phone camera, 
 | [8. Testing](08-testing.md) | Unit tests, browser parity checks, the stress suite and its latest report |
 | [9. Limitations and next steps](09-limitations.md) | What the results do not show yet, and what comes next |
 | [10. The Uganda street scan](10-uganda-scan.md) | The app model run over 3,200 Ugandan street photos, mapped, with honest caveats |
+| [11. Hosting on your own server](11-self-hosting.md) | Running a second copy on a VPS with nginx or Docker and Caddy, deployed from GitHub |
 | [Demo runbook](demo-runbook.md) | How to run the live demo, with fallbacks |
 
 ## Links

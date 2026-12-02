@@ -1,0 +1,16 @@
+# AfroViewz with Caddy: automatic HTTPS from Let's Encrypt.
+# Replace the domain, point its DNS A record at the VPS, then: docker compose up -d
+afroviewz.example.com {
+    root * /opt/afroviewz/site
+    encode gzip
+    header {
+        Cross-Origin-Opener-Policy "same-origin"
+        Cross-Origin-Embedder-Policy "credentialless"
+        X-Content-Type-Options "nosniff"
+    }
+    @immutable path /models/* /ort/* /_next/static/*
+    header @immutable Cache-Control "public, max-age=31536000, immutable"
+    header /sw.js Cache-Control "no-cache, no-store, must-revalidate"
+    try_files {path} {path}/index.html {path}.html
+    file_server
+}

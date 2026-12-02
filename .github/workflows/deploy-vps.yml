@@ -1,0 +1,82 @@
+# Deploys the static site to a VPS over SSH.
+# Runs by hand (Actions tab, "Deploy to VPS", Run workflow) and on pushes to
+# main that touch web/, but only once these repository secrets exist:
+#   VPS_HOST      the server's address, e.g. 203.0.113.10
+#   VPS_USER      the SSH user, e.g. deploy
+#   VPS_SSH_KEY   a private key whose public half is in that user's authorized_keys
+#   VPS_PATH      where the site lives: /var/www/afroviewz for nginx,
+#                 or /opt/afroviewz/site for the Docker and Caddy setup
+#   VPS_PORT      optional, defaults to 22
+# Vercel keeps deploying as before; this only adds a second copy.
+name: Deploy to VPS
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["web/**", "deploy/vps/**", ".github/workflows/deploy-vps.yml"]
+
+concurrency:
+  group: deploy-vps
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      HAS_VPS: ${{ secrets.VPS_HOST != '' && secrets.VPS_SSH_KEY != '' }}
+    steps:
+      - name: Skip when the VPS is not configured
+        if: env.HAS_VPS != 'true'
+        run: echo "VPS secrets are not set, nothing to deploy."
+
+      - uses: actions/checkout@v4
+        if: env.HAS_VPS == 'true'
+
+      - uses: actions/setup-node@v4
+        if: env.HAS_VPS == 'true'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Build the static site
+        if: env.HAS_VPS == 'true'
+        working-directory: web
+        run: |
+          npm ci
+          npm run build
+          test -f out/index.html
+          test -f out/models/afroviewz-nano-roi-int8.onnx
+
+      - name: Copy to the VPS
+        if: env.HAS_VPS == 'true'
+        env:
+          SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          HOST: ${{ secrets.VPS_HOST }}
+          USER: ${{ secrets.VPS_USER }}
+          DEST: ${{ secrets.VPS_PATH }}
+          PORT: ${{ secrets.VPS_PORT || '22' }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -p "$PORT" -H "$HOST" >> ~/.ssh/known_hosts
+          SSH="ssh -i ~/.ssh/deploy_key -p $PORT"
+          # Upload to a fresh folder, then swap it in, so visitors never see half a site.
+          $SSH "$USER@$HOST" "mkdir -p '$DEST.next' && rm -rf '$DEST.next'/*"
+          rsync -az --delete -e "$SSH" web/out/ "$USER@$HOST:$DEST.next/"
+          $SSH "$USER@$HOST" "rm -rf '$DEST.prev' && if [ -d '$DEST' ]; then mv '$DEST' '$DEST.prev'; fi && mv '$DEST.next' '$DEST'"
+
+      - name: Check the live copy
+        if: env.HAS_VPS == 'true'
+        env:
+          HOST: ${{ secrets.VPS_HOST }}
+          SITE: ${{ vars.VPS_URL }}
+        run: |
+          if [ -n "$SITE" ]; then
+            curl -fsSI "$SITE/" | grep -i "cross-origin-embedder-policy"
+            curl -fsSI "$SITE/models/afroviewz-nano-roi-int8.onnx" | head -1
+          else
+            echo "Set the repository variable VPS_URL to check the site after each deploy."
+          fi

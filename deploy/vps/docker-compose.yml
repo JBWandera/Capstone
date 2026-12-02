@@ -1,0 +1,19 @@
+# Put this file and the Caddyfile in /opt/afroviewz on the VPS. The deploy
+# workflow uploads the built site to /opt/afroviewz/site. Caddy serves it with
+# HTTPS on ports 80 and 443. The whole folder is mounted, not just ./site, so a
+# new deploy (which swaps the site folder) shows up without a restart.
+services:
+  afroviewz:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./:/opt/afroviewz:ro
+      - caddy_data:/data
+      - caddy_config:/config
+volumes:
+  caddy_data:
+  caddy_config:

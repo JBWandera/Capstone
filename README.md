@@ -19,6 +19,8 @@ It began as my MSc Data Science and Analytics capstone at Uganda Christian Unive
 
 Road inspection in Uganda, as in many African countries, still depends on an engineer travelling to a road, finding damage by eye and marking it by hand. It is slow, costly and always behind the damage. Meanwhile government vehicles cover every part of the country every day, some already with dashcams. If those vehicles and ordinary phones could flag potholes as they drive, every routine trip would become a road survey, and the records would add up to a road condition database authorities could consult before planning repairs.
 
+The people who would use it are the agencies that inspect, fund and repair roads: in Uganda the Ministry of Works and Transport (which took over UNRA's work in 2024), KCCA and the district road committees; in Kenya KeNHA, KURA, KeRRA, the Kenya Roads Board and the counties.
+
 AfroViewz is the first working piece of that idea: a model small enough for a phone, an app that turns detections into geotagged records, and an honest measure of how well it works. See [Problem and goals](docs/01-problem-and-goals.md).
 
 ## Results (test split, 592 images, 846 potholes)
@@ -70,6 +72,7 @@ Architecture and design choices: [The app](docs/06-app.md). Running the demo: [D
 | [8. Testing](docs/08-testing.md) | Unit tests, browser parity checks, the stress suite and its latest report |
 | [9. Limitations and next steps](docs/09-limitations.md) | What the results do not show yet, and what comes next |
 | [10. The Uganda street scan](docs/10-uganda-scan.md) | 3,200 Ugandan photos through the app model |
+| [11. Hosting on your own server](docs/11-self-hosting.md) | A second copy on a VPS, deployed from GitHub |
 
 ## The data science workflow
 
